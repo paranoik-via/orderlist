@@ -18,6 +18,10 @@ private val amountFormat = DecimalFormat("#,##0.##", amountSymbols)
 /** Сумма для отображения в списке: `1 500` или `1 500,5`. */
 fun formatAmount(value: Double): String = amountFormat.format(value)
 
+/** Число для подстановки в текстовое поле суммы или цены: без дробной части, если она нулевая. */
+internal fun Double.toAmountInput(): String =
+    if (this == Math.floor(this) && !isInfinite()) toLong().toString() else toString()
+
 /** Подписи для файла Excel берутся из ресурсов, а не из кода (NFR-1). */
 @Composable
 fun rememberExportLabels(): ExportLabels = ExportLabels(

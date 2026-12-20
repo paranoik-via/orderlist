@@ -12,11 +12,9 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.cherenkov.orderlist.data.OrderDatabase
+import com.cherenkov.orderlist.data.TestDatabaseCleaner
 import com.cherenkov.orderlist.domain.DateUtils
 import com.cherenkov.orderlist.ui.TestTags
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -36,10 +34,7 @@ class OrderFlowUiTest {
 
     @Before
     fun clearDatabase() {
-        val dao = OrderDatabase.get(composeRule.activity).orderDao()
-        runBlocking {
-            dao.observeAll().first().forEach { dao.deleteById(it.id) }
-        }
+        TestDatabaseCleaner.clear(composeRule.activity)
         composeRule.waitForIdle()
     }
 

@@ -1,6 +1,10 @@
 <resources>
     <string name="app_name">Журнал заказов</string>
 
+    <!-- Вкладки внизу экрана -->
+    <string name="tab_orders">Заказы</string>
+    <string name="tab_products">Товары</string>
+
     <!-- Экран списка -->
     <string name="orders_title">Заказы</string>
     <string name="orders_search_hint">Поиск по заказам</string>
@@ -29,6 +33,7 @@
     <string name="order_field_amount">Сумма, ₽</string>
     <string name="order_field_note">Примечание</string>
     <string name="order_pick_contact">Выбрать из контактов</string>
+    <string name="order_pick_product">Выбрать товар</string>
     <string name="order_save">Сохранить</string>
     <string name="order_discard_title">Выйти без сохранения?</string>
     <string name="order_discard_message">Введённые данные будут потеряны.</string>
@@ -38,6 +43,19 @@
     <string name="order_contact_read_failed">Не удалось прочитать контакт, введите данные вручную</string>
     <string name="order_dialog_ok">ОК</string>
     <string name="order_dialog_cancel">Отмена</string>
+
+    <!-- Справочник товаров -->
+    <string name="products_title">Товары</string>
+    <string name="products_pick_title">Выберите товар</string>
+    <string name="products_search_hint">Поиск по товарам</string>
+    <string name="products_add">Добавить товар</string>
+    <string name="products_empty_title">Товаров пока нет</string>
+    <string name="products_empty_subtitle">Нажмите «+», чтобы добавить первый товар</string>
+    <string name="products_deleted">Товар удалён</string>
+    <string name="product_new_title">Новый товар</string>
+    <string name="product_edit_title">Товар</string>
+    <string name="product_field_name">Название</string>
+    <string name="product_field_price">Цена, ₽</string>
 
     <!-- Ошибки валидации -->
     <string name="error_name_empty">Укажите ФИО заказчика</string>
@@ -54,6 +72,13 @@
     <string name="error_note_too_long">Примечание не длиннее %1$d символов</string>
     <string name="error_date_too_early">Дата не раньше 01.01.2000</string>
     <string name="error_date_too_late">Дата слишком далеко в будущем</string>
+
+    <!-- Ошибки в форме товара -->
+    <string name="error_product_name_empty">Укажите название товара</string>
+    <string name="error_product_name_too_long">Название не длиннее %1$d символов</string>
+    <string name="error_price_invalid">Цена должна быть числом, например 1500 или 1500,50</string>
+    <string name="error_price_negative">Цена не может быть отрицательной</string>
+    <string name="error_price_too_big">Цена слишком большая</string>
 
     <!-- Экспорт -->
     <string name="export_save">Сохранить в Excel</string>

@@ -16,7 +16,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.MoreVert
@@ -37,8 +36,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -49,7 +46,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -61,7 +57,9 @@ import com.cherenkov.orderlist.excel.ExportLabels
 import com.cherenkov.orderlist.export.ExportFiles
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
+import com.cherenkov.orderlist.ui.EmptyState
 import com.cherenkov.orderlist.ui.OrdersViewModel
+import com.cherenkov.orderlist.ui.SearchField
 import com.cherenkov.orderlist.ui.TestTags
 import com.cherenkov.orderlist.ui.formatAmount
 import com.cherenkov.orderlist.ui.rememberExportLabels
@@ -71,6 +69,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun OrderListScreen(
     viewModel: OrdersViewModel,
+    bottomBar: @Composable () -> Unit = {},
     onAddOrder: () -> Unit,
     onOpenOrder: (Long) -> Unit,
 ) {
@@ -117,7 +116,8 @@ fun OrderListScreen(
                     if (searchVisible) {
                         SearchField(
                             query = state.query,
-                            onQueryChange = viewModel::setQuery,
+                            onValueChange = viewModel::setQuery,
+                            placeholder = stringResource(R.string.orders_search_hint),
                         )
                     } else {
                         Text(stringResource(R.string.orders_title))
@@ -177,6 +177,7 @@ fun OrderListScreen(
                 },
             )
         },
+        bottomBar = bottomBar,
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onAddOrder,
@@ -196,7 +197,10 @@ fun OrderListScreen(
             }
 
             state.orders.isEmpty() -> EmptyState(
-                isSearching = state.query.isNotBlank(),
+                title = stringResource(
+                    if (state.query.isNotBlank()) R.string.orders_nothing_found else R.string.orders_empty_title,
+                ),
+                subtitle = if (state.query.isBlank()) stringResource(R.string.orders_empty_subtitle) else null,
                 modifier = Modifier.fillMaxSize().padding(innerPadding),
             )
 
@@ -261,58 +265,6 @@ private suspend fun shareOrders(
         null
     } catch (_: ActivityNotFoundException) {
         noAppMessage
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun SearchField(query: String, onQueryChange: (String) -> Unit) {
-    TextField(
-        value = query,
-        onValueChange = onQueryChange,
-        modifier = Modifier.fillMaxWidth(),
-        singleLine = true,
-        placeholder = { Text(stringResource(R.string.orders_search_hint)) },
-        trailingIcon = {
-            if (query.isNotEmpty()) {
-                IconButton(onClick = { onQueryChange("") }) {
-                    Icon(Icons.Default.Clear, stringResource(R.string.orders_search_clear))
-                }
-            }
-        },
-        colors = TextFieldDefaults.colors(
-            focusedContainerColor = Color.Transparent,
-            unfocusedContainerColor = Color.Transparent,
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent,
-        ),
-    )
-}
-
-@Composable
-private fun EmptyState(isSearching: Boolean, modifier: Modifier = Modifier) {
-    Box(modifier = modifier.padding(32.dp), contentAlignment = Alignment.Center) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            if (isSearching) {
-                Text(
-                    text = stringResource(R.string.orders_nothing_found),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-            } else {
-                Text(
-                    text = stringResource(R.string.orders_empty_title),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                Text(
-                    text = stringResource(R.string.orders_empty_subtitle),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
     }
 }
 

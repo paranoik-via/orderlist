@@ -141,7 +141,8 @@ object OrderValidator {
         }
     }
 
-    private fun validateAmount(raw: String): ValidationError? = when (val parsed = parseAmount(raw)) {
+    /** Проверка необязательного числового поля: сумма заказа, цена товара. Пустое поле — допустимо. */
+    fun validateAmount(raw: String): ValidationError? = when (val parsed = parseAmount(raw)) {
         AmountParseResult.Empty -> null
         AmountParseResult.Invalid -> ValidationError.AMOUNT_INVALID
         is AmountParseResult.Value -> when {

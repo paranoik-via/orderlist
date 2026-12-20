@@ -16,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.ShoppingCart
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -42,6 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -58,6 +60,8 @@ import com.cherenkov.orderlist.domain.ValidationResult
 import androidx.compose.ui.platform.testTag
 import com.cherenkov.orderlist.ui.OrdersViewModel
 import com.cherenkov.orderlist.ui.TestTags
+import com.cherenkov.orderlist.ui.products.ProductsScreen
+import com.cherenkov.orderlist.ui.toAmountInput
 import kotlinx.coroutines.launch
 
 /**
@@ -82,6 +86,7 @@ fun OrderEditScreen(
     onDone: () -> Unit,
 ) {
     val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -91,6 +96,7 @@ fun OrderEditScreen(
     var errors by remember { mutableStateOf(ValidationResult()) }
     var showDatePicker by remember { mutableStateOf(false) }
     var showDiscardDialog by remember { mutableStateOf(false) }
+    var pickingProduct by rememberSaveable { mutableStateOf(false) }
 
     val contactsMissingMessage = stringResource(R.string.order_contacts_app_missing)
     val contactReadFailedMessage = stringResource(R.string.order_contact_read_failed)
@@ -133,178 +139,215 @@ fun OrderEditScreen(
 
     BackHandler(enabled = isDirty) { showDiscardDialog = true }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        stringResource(
-                            if (orderId == 0L) R.string.order_new_title else R.string.order_edit_title,
-                        ),
-                    )
-                },
-                navigationIcon = {
-                    IconButton(onClick = { requestExit() }) {
-                        Icon(
-                            Icons.AutoMirrored.Filled.ArrowBack,
-                            stringResource(R.string.order_back),
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = {
+                        Text(
+                            stringResource(
+                                if (orderId == 0L) R.string.order_new_title else R.string.order_edit_title,
+                            ),
                         )
-                    }
-                },
-            )
-        },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-    ) { innerPadding ->
-        if (isLoading) {
-            Box(
-                modifier = Modifier.fillMaxSize().padding(innerPadding),
-                contentAlignment = Alignment.Center,
-            ) {
-                CircularProgressIndicator()
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = { requestExit() }) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.ArrowBack,
+                                stringResource(R.string.order_back),
+                            )
+                        }
+                    },
+                )
+            },
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+        ) { innerPadding ->
+            if (isLoading) {
+                Box(
+                    modifier = Modifier.fillMaxSize().padding(innerPadding),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator()
+                }
+                return@Scaffold
             }
-            return@Scaffold
+
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    // Edge-to-edge (enableEdgeToEdge в MainActivity) отключает системное
+                    // ужимание окна под клавиатуру (adjustResize из манифеста перестаёт
+                    // действовать), поэтому Compose не знает высоту клавиатуры, пока это
+                    // не указано явно. imePadding() добавляет нижний отступ по высоте
+                    // клавиатуры — без него скролл не может докрутить до поля, скрытого
+                    // под клавиатурой, и автоскролл к сфокусированному полю не срабатывает.
+                    .imePadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                OutlinedTextField(
+                    value = DateUtils.formatDate(form.dateUtcMillis),
+                    onValueChange = {},
+                    readOnly = true,
+                    label = { Text(stringResource(R.string.order_field_date)) },
+                    isError = errors.dateError != null,
+                    supportingText = errorText(errors.dateError)?.let { { Text(it) } },
+                    trailingIcon = {
+                        IconButton(onClick = { showDatePicker = true }) {
+                            Icon(Icons.Default.DateRange, stringResource(R.string.order_pick_date))
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth().testTag(TestTags.FIELD_DATE),
+                )
+
+                OutlinedButton(
+                    onClick = {
+                        try {
+                            pickContactLauncher.launch(Unit)
+                        } catch (_: ActivityNotFoundException) {
+                            scope.launch { snackbarHostState.showSnackbar(contactsMissingMessage) }
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth().testTag(TestTags.PICK_CONTACT),
+                ) {
+                    Icon(Icons.Default.Person, contentDescription = null)
+                    Text(
+                        text = stringResource(R.string.order_pick_contact),
+                        modifier = Modifier.padding(start = 8.dp),
+                    )
+                }
+
+                OutlinedTextField(
+                    value = form.name,
+                    onValueChange = {
+                        form = form.copy(name = it)
+                        errors = errors.copy(nameError = null)
+                    },
+                    label = { Text(stringResource(R.string.order_field_name)) },
+                    singleLine = true,
+                    isError = errors.nameError != null,
+                    supportingText = errorText(errors.nameError)?.let { { Text(it) } },
+                    modifier = Modifier.fillMaxWidth().testTag(TestTags.FIELD_NAME),
+                )
+
+                OutlinedTextField(
+                    value = form.phone,
+                    onValueChange = {
+                        form = form.copy(phone = it)
+                        errors = errors.copy(phoneError = null)
+                    },
+                    label = { Text(stringResource(R.string.order_field_phone)) },
+                    singleLine = true,
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                        keyboardType = KeyboardType.Phone,
+                    ),
+                    isError = errors.phoneError != null,
+                    supportingText = errorText(errors.phoneError)?.let { { Text(it) } },
+                    modifier = Modifier.fillMaxWidth().testTag(TestTags.FIELD_PHONE),
+                )
+
+                OutlinedTextField(
+                    value = form.product,
+                    onValueChange = {
+                        form = form.copy(product = it)
+                        errors = errors.copy(productError = null)
+                    },
+                    label = { Text(stringResource(R.string.order_field_product)) },
+                    minLines = 3,
+                    isError = errors.productError != null,
+                    supportingText = errorText(errors.productError)?.let { { Text(it) } },
+                    modifier = Modifier.fillMaxWidth().testTag(TestTags.FIELD_PRODUCT),
+                )
+
+                OutlinedButton(
+                    onClick = {
+                        // Снять фокус с полей формы: иначе клавиатура остаётся открытой
+                        // поверх экрана выбора — форма-то остаётся в композиции.
+                        focusManager.clearFocus()
+                        pickingProduct = true
+                    },
+                    modifier = Modifier.fillMaxWidth().testTag(TestTags.PICK_PRODUCT),
+                ) {
+                    Icon(Icons.Default.ShoppingCart, contentDescription = null)
+                    Text(
+                        text = stringResource(R.string.order_pick_product),
+                        modifier = Modifier.padding(start = 8.dp),
+                    )
+                }
+
+                OutlinedTextField(
+                    value = form.amount,
+                    onValueChange = {
+                        form = form.copy(amount = it)
+                        errors = errors.copy(amountError = null)
+                    },
+                    label = { Text(stringResource(R.string.order_field_amount)) },
+                    singleLine = true,
+                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                        keyboardType = KeyboardType.Decimal,
+                    ),
+                    isError = errors.amountError != null,
+                    supportingText = errorText(errors.amountError)?.let { { Text(it) } },
+                    modifier = Modifier.fillMaxWidth().testTag(TestTags.FIELD_AMOUNT),
+                )
+
+                OutlinedTextField(
+                    value = form.note,
+                    onValueChange = {
+                        form = form.copy(note = it)
+                        errors = errors.copy(noteError = null)
+                    },
+                    label = { Text(stringResource(R.string.order_field_note)) },
+                    minLines = 2,
+                    isError = errors.noteError != null,
+                    supportingText = errorText(errors.noteError)?.let { { Text(it) } },
+                    modifier = Modifier.fillMaxWidth().testTag(TestTags.FIELD_NOTE),
+                )
+
+                Button(
+                    onClick = {
+                        val input = OrderInput(
+                            dateUtcMillis = form.dateUtcMillis,
+                            name = form.name,
+                            phone = form.phone,
+                            product = form.product,
+                            amountRaw = form.amount,
+                            note = form.note,
+                        )
+                        val result = OrderValidator.validate(input, System.currentTimeMillis())
+                        errors = result
+                        if (!result.isValid) return@Button
+                        scope.launch {
+                            viewModel.save(form.toOrder(orderId))
+                            onDone()
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag(TestTags.SAVE_ORDER),
+                ) {
+                    Text(stringResource(R.string.order_save))
+                }
+            }
         }
 
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                // Edge-to-edge (enableEdgeToEdge в MainActivity) отключает системное
-                // ужимание окна под клавиатуру (adjustResize из манифеста перестаёт
-                // действовать), поэтому Compose не знает высоту клавиатуры, пока это
-                // не указано явно. imePadding() добавляет нижний отступ по высоте
-                // клавиатуры — без него скролл не может докрутить до поля, скрытого
-                // под клавиатурой, и автоскролл к сфокусированному полю не срабатывает.
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            OutlinedTextField(
-                value = DateUtils.formatDate(form.dateUtcMillis),
-                onValueChange = {},
-                readOnly = true,
-                label = { Text(stringResource(R.string.order_field_date)) },
-                isError = errors.dateError != null,
-                supportingText = errorText(errors.dateError)?.let { { Text(it) } },
-                trailingIcon = {
-                    IconButton(onClick = { showDatePicker = true }) {
-                        Icon(Icons.Default.DateRange, stringResource(R.string.order_pick_date))
-                    }
-                },
-                modifier = Modifier.fillMaxWidth().testTag(TestTags.FIELD_DATE),
-            )
-
-            OutlinedButton(
-                onClick = {
-                    try {
-                        pickContactLauncher.launch(Unit)
-                    } catch (_: ActivityNotFoundException) {
-                        scope.launch { snackbarHostState.showSnackbar(contactsMissingMessage) }
-                    }
-                },
-                modifier = Modifier.fillMaxWidth().testTag(TestTags.PICK_CONTACT),
-            ) {
-                Icon(Icons.Default.Person, contentDescription = null)
-                Text(
-                    text = stringResource(R.string.order_pick_contact),
-                    modifier = Modifier.padding(start = 8.dp),
-                )
-            }
-
-            OutlinedTextField(
-                value = form.name,
-                onValueChange = {
-                    form = form.copy(name = it)
-                    errors = errors.copy(nameError = null)
-                },
-                label = { Text(stringResource(R.string.order_field_name)) },
-                singleLine = true,
-                isError = errors.nameError != null,
-                supportingText = errorText(errors.nameError)?.let { { Text(it) } },
-                modifier = Modifier.fillMaxWidth().testTag(TestTags.FIELD_NAME),
-            )
-
-            OutlinedTextField(
-                value = form.phone,
-                onValueChange = {
-                    form = form.copy(phone = it)
-                    errors = errors.copy(phoneError = null)
-                },
-                label = { Text(stringResource(R.string.order_field_phone)) },
-                singleLine = true,
-                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                    keyboardType = KeyboardType.Phone,
-                ),
-                isError = errors.phoneError != null,
-                supportingText = errorText(errors.phoneError)?.let { { Text(it) } },
-                modifier = Modifier.fillMaxWidth().testTag(TestTags.FIELD_PHONE),
-            )
-
-            OutlinedTextField(
-                value = form.product,
-                onValueChange = {
-                    form = form.copy(product = it)
-                    errors = errors.copy(productError = null)
-                },
-                label = { Text(stringResource(R.string.order_field_product)) },
-                minLines = 3,
-                isError = errors.productError != null,
-                supportingText = errorText(errors.productError)?.let { { Text(it) } },
-                modifier = Modifier.fillMaxWidth().testTag(TestTags.FIELD_PRODUCT),
-            )
-
-            OutlinedTextField(
-                value = form.amount,
-                onValueChange = {
-                    form = form.copy(amount = it)
-                    errors = errors.copy(amountError = null)
-                },
-                label = { Text(stringResource(R.string.order_field_amount)) },
-                singleLine = true,
-                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                    keyboardType = KeyboardType.Decimal,
-                ),
-                isError = errors.amountError != null,
-                supportingText = errorText(errors.amountError)?.let { { Text(it) } },
-                modifier = Modifier.fillMaxWidth().testTag(TestTags.FIELD_AMOUNT),
-            )
-
-            OutlinedTextField(
-                value = form.note,
-                onValueChange = {
-                    form = form.copy(note = it)
-                    errors = errors.copy(noteError = null)
-                },
-                label = { Text(stringResource(R.string.order_field_note)) },
-                minLines = 2,
-                isError = errors.noteError != null,
-                supportingText = errorText(errors.noteError)?.let { { Text(it) } },
-                modifier = Modifier.fillMaxWidth().testTag(TestTags.FIELD_NOTE),
-            )
-
-            Button(
-                onClick = {
-                    val input = OrderInput(
-                        dateUtcMillis = form.dateUtcMillis,
-                        name = form.name,
-                        phone = form.phone,
-                        product = form.product,
-                        amountRaw = form.amount,
-                        note = form.note,
+        // Экран выбора товара рисуется поверх формы, а не заменяет её: форма остаётся
+        // в композиции и не теряет введённое.
+        if (pickingProduct) {
+            ProductsScreen(
+                viewModel = viewModel,
+                pickMode = true,
+                onPick = { product ->
+                    // Цена подставляется только в пустую сумму: введённое вручную не затирается.
+                    form = form.copy(
+                        product = product.name,
+                        amount = form.amount.ifBlank { product.price?.toAmountInput().orEmpty() },
                     )
-                    val result = OrderValidator.validate(input, System.currentTimeMillis())
-                    errors = result
-                    if (!result.isValid) return@Button
-                    scope.launch {
-                        viewModel.save(form.toOrder(orderId))
-                        onDone()
-                    }
+                    errors = errors.copy(productError = null, amountError = null)
+                    pickingProduct = false
                 },
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag(TestTags.SAVE_ORDER),
-            ) {
-                Text(stringResource(R.string.order_save))
-            }
+                onClose = { pickingProduct = false },
+            )
         }
     }
 
@@ -373,9 +416,6 @@ private fun OrderFormState.toOrder(orderId: Long): Order {
         createdAt = createdAt ?: System.currentTimeMillis(),
     )
 }
-
-private fun Double.toAmountInput(): String =
-    if (this == Math.floor(this) && !isInfinite()) toLong().toString() else toString()
 
 @Composable
 private fun errorText(error: ValidationError?): String? = when (error) {
