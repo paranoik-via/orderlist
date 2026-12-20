@@ -1,11 +1,31 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
 }
 
+// Release-подпись: пароли в keystore.properties (в git не входит, как и сам ключ).
+// Ключ хранить вечно: без него приложение на телефоне не обновить.
+val keystoreProperties = Properties().apply {
+    val file = rootProject.file("keystore.properties")
+    if (file.exists()) file.inputStream().use { load(it) }
+}
+
 android {
     namespace = "ru.zakazy.app"
+
+    signingConfigs {
+        create("release") {
+            if (keystoreProperties.isNotEmpty()) {
+                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
 
     // compileSdk 37: актуальные AndroidX (core-ktx 1.19.1, compose-ui 1.12.x, lifecycle 2.11.0)
     // требуют компиляции против API 37 и выше.
@@ -29,6 +49,9 @@ android {
         release {
             optimization {
                 enable = false
+            }
+            if (keystoreProperties.isNotEmpty()) {
+                signingConfig = signingConfigs.getByName("release")
             }
         }
     }
