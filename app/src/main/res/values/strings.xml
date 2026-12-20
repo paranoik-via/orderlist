@@ -1,0 +1,77 @@
+<resources>
+    <string name="app_name">Журнал заказов</string>
+
+    <!-- Экран списка -->
+    <string name="orders_title">Заказы</string>
+    <string name="orders_search_hint">Поиск по заказам</string>
+    <string name="orders_search_open">Поиск</string>
+    <string name="orders_search_close">Закрыть поиск</string>
+    <string name="orders_search_clear">Очистить</string>
+    <string name="orders_menu">Ещё</string>
+    <string name="orders_add">Добавить заказ</string>
+    <string name="orders_empty_title">Заказов пока нет</string>
+    <string name="orders_empty_subtitle">Нажмите «+», чтобы записать первый заказ</string>
+    <string name="orders_nothing_found">По запросу ничего не найдено</string>
+    <string name="orders_delete">Удалить</string>
+    <string name="orders_deleted">Заказ удалён</string>
+    <string name="orders_undo">Отменить</string>
+    <string name="orders_amount_value">%1$s ₽</string>
+
+    <!-- Экран заказа -->
+    <string name="order_new_title">Новый заказ</string>
+    <string name="order_edit_title">Заказ</string>
+    <string name="order_back">Назад</string>
+    <string name="order_field_date">Дата заказа</string>
+    <string name="order_pick_date">Выбрать дату</string>
+    <string name="order_field_name">ФИО заказчика</string>
+    <string name="order_field_phone">Телефон</string>
+    <string name="order_field_product">Товар</string>
+    <string name="order_field_amount">Сумма, ₽</string>
+    <string name="order_field_note">Примечание</string>
+    <string name="order_pick_contact">Выбрать из контактов</string>
+    <string name="order_save">Сохранить</string>
+    <string name="order_discard_title">Выйти без сохранения?</string>
+    <string name="order_discard_message">Введённые данные будут потеряны.</string>
+    <string name="order_discard_confirm">Выйти</string>
+    <string name="order_discard_cancel">Остаться</string>
+    <string name="order_contacts_app_missing">Приложение контактов не найдено, введите данные вручную</string>
+    <string name="order_contact_read_failed">Не удалось прочитать контакт, введите данные вручную</string>
+    <string name="order_dialog_ok">ОК</string>
+    <string name="order_dialog_cancel">Отмена</string>
+
+    <!-- Ошибки валидации -->
+    <string name="error_name_empty">Укажите ФИО заказчика</string>
+    <string name="error_name_too_long">ФИО не длиннее %1$d символов</string>
+    <string name="error_phone_empty">Укажите телефон</string>
+    <string name="error_phone_too_few_digits">В номере должно быть не меньше %1$d цифр</string>
+    <string name="error_phone_bad_chars">Допустимы только цифры и символы + - ( )</string>
+    <string name="error_phone_too_long">Телефон не длиннее %1$d символов</string>
+    <string name="error_product_empty">Опишите заказываемый товар</string>
+    <string name="error_product_too_long">Описание не длиннее %1$d символов</string>
+    <string name="error_amount_invalid">Сумма должна быть числом, например 1500 или 1500,50</string>
+    <string name="error_amount_negative">Сумма не может быть отрицательной</string>
+    <string name="error_amount_too_big">Сумма слишком большая</string>
+    <string name="error_note_too_long">Примечание не длиннее %1$d символов</string>
+    <string name="error_date_too_early">Дата не раньше 01.01.2000</string>
+    <string name="error_date_too_late">Дата слишком далеко в будущем</string>
+
+    <!-- Экспорт -->
+    <string name="export_save">Сохранить в Excel</string>
+    <string name="export_share">Поделиться</string>
+    <string name="export_share_title">Отправить файл заказов</string>
+    <string name="export_empty">Нет данных для экспорта</string>
+    <string name="export_done">Выгружено заказов: %1$d</string>
+    <string name="export_failed">Не удалось сохранить файл</string>
+    <string name="export_no_app">Нет приложения для отправки файла</string>
+
+    <!-- Заголовки колонок в файле Excel -->
+    <string name="export_sheet_name">Заказы</string>
+    <string name="export_column_number">№</string>
+    <string name="export_column_date">Дата</string>
+    <string name="export_column_name">ФИО</string>
+    <string name="export_column_phone">Телефон</string>
+    <string name="export_column_product">Товар</string>
+    <string name="export_column_amount">Сумма</string>
+    <string name="export_column_note">Примечание</string>
+    <string name="export_column_created">Создано</string>
+</resources>

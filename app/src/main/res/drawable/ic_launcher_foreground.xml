@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Передний план адаптивной иконки: планшет с заказами — клипборд со строками
+  списка и галочкой выполнения в углу. Весь рисунок умещается в безопасную
+  зону (центральные ~66dp из 108dp), чтобы не обрезаться круглой/квадратной
+  маской на разных launcher'ах.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Зажим клипборда (верхняя часть прячется под доской, видна только дуга сверху) -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M46,14 L62,14 A4,4 0 0 1 66,18 L66,20 A4,4 0 0 1 62,24 L46,24 A4,4 0 0 1 42,20 L42,18 A4,4 0 0 1 46,14 Z" />
+
+    <!-- Доска клипборда -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M34,20 L74,20 A8,8 0 0 1 82,28 L82,80 A8,8 0 0 1 74,88 L34,88 A8,8 0 0 1 26,80 L26,28 A8,8 0 0 1 34,20 Z" />
+
+    <!-- Строки списка заказов -->
+    <path
+        android:fillColor="#1B5E9B"
+        android:pathData="M36.5,37 L71.5,37 A2.5,2.5 0 0 1 71.5,42 L36.5,42 A2.5,2.5 0 0 1 36.5,37 Z" />
+    <path
+        android:fillColor="#1B5E9B"
+        android:pathData="M36.5,51 L71.5,51 A2.5,2.5 0 0 1 71.5,56 L36.5,56 A2.5,2.5 0 0 1 36.5,51 Z" />
+    <path
+        android:fillColor="#1B5E9B"
+        android:pathData="M36.5,65 L57.5,65 A2.5,2.5 0 0 1 57.5,70 L36.5,70 A2.5,2.5 0 0 1 36.5,65 Z" />
+
+    <!-- Значок выполненного заказа -->
+    <path
+        android:fillColor="#FFB300"
+        android:pathData="M65,78 A10,10 0 1,0 85,78 A10,10 0 1,0 65,78 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M70,79 L74,83 L81,73" />
+</vector>
