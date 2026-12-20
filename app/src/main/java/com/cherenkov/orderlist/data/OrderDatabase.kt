@@ -4,12 +4,19 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import androidx.room.migration.Migration
-import androidx.sqlite.db.SupportSQLiteDatabase
 
+/**
+ * База приложения, версия 1.
+ *
+ * Заказ — это шапка (`orders`) и позиции (`order_items`). Заказ хранит копии названий
+ * товаров, поэтому на справочник (`products`) внешних ключей нет.
+ *
+ * Файл называется `orderlist.db`, а не `orders.db`, как в версиях 1.0 и 1.1: модель заказа
+ * в 2.0 переписана, старые данные не переносятся, и старый файл просто не открывается.
+ */
 @Database(
-    entities = [OrderEntity::class, ProductEntity::class],
-    version = 2,
+    entities = [OrderEntity::class, OrderItemEntity::class, ProductEntity::class],
+    version = 1,
     exportSchema = true,
 )
 abstract class OrderDatabase : RoomDatabase() {
@@ -19,26 +26,7 @@ abstract class OrderDatabase : RoomDatabase() {
     abstract fun productDao(): ProductDao
 
     companion object {
-        private const val DATABASE_NAME = "orders.db"
-
-        /**
-         * Версия 2 добавила таблицу справочника товаров. Заказы миграция не трогает:
-         * заказ хранит копию названия товара, а не ссылку на него.
-         *
-         * SQL обязан совпадать со схемой в
-         * `app/schemas/com.cherenkov.orderlist.data.OrderDatabase/2.json`:
-         * Room сверяет результат миграции со схемой при открытии базы и падает при расхождении.
-         * Совпадение проверяет инструментированный тест `MigrationTest`.
-         */
-        val MIGRATION_1_2: Migration = object : Migration(1, 2) {
-            override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL(
-                    "CREATE TABLE IF NOT EXISTS `products` (" +
-                        "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
-                        "`name` TEXT NOT NULL, `price` REAL)",
-                )
-            }
-        }
+        private const val DATABASE_NAME = "orderlist.db"
 
         @Volatile
         private var instance: OrderDatabase? = null
@@ -48,7 +36,7 @@ abstract class OrderDatabase : RoomDatabase() {
                 context.applicationContext,
                 OrderDatabase::class.java,
                 DATABASE_NAME,
-            ).addMigrations(MIGRATION_1_2).build().also { instance = it }
+            ).build().also { instance = it }
         }
     }
 }

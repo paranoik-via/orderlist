@@ -1,39 +1,67 @@
 <resources>
     <string name="app_name">Журнал заказов</string>
 
-    <!-- Вкладки внизу экрана -->
-    <string name="tab_orders">Заказы</string>
-    <string name="tab_products">Товары</string>
+    <!-- Разделы: бургер-меню и панель внизу -->
+    <string name="menu_open">Открыть меню</string>
+    <string name="section_orders">Заказы</string>
+    <string name="section_statistics">Статистика</string>
+    <string name="section_products">Товары</string>
+    <string name="section_export">Экспорт</string>
 
-    <!-- Экран списка -->
-    <string name="orders_title">Заказы</string>
+    <!-- Список заказов -->
     <string name="orders_search_hint">Поиск по заказам</string>
     <string name="orders_search_open">Поиск</string>
     <string name="orders_search_close">Закрыть поиск</string>
     <string name="orders_search_clear">Очистить</string>
-    <string name="orders_menu">Ещё</string>
     <string name="orders_add">Добавить заказ</string>
     <string name="orders_empty_title">Заказов пока нет</string>
     <string name="orders_empty_subtitle">Нажмите «+», чтобы записать первый заказ</string>
+    <string name="orders_group_empty">Здесь заказов нет</string>
     <string name="orders_nothing_found">По запросу ничего не найдено</string>
     <string name="orders_delete">Удалить</string>
     <string name="orders_deleted">Заказ удалён</string>
     <string name="orders_undo">Отменить</string>
     <string name="orders_amount_value">%1$s ₽</string>
+    <string name="orders_items_more">%1$s · ещё %2$s</string>
+    <string name="group_active">Активные (%1$d)</string>
+    <string name="group_delivered">Доставленные (%1$d)</string>
+    <string name="group_cancelled">Отменённые (%1$d)</string>
+    <string name="group_all">Все (%1$d)</string>
+    <string name="delivery_on">Доставка %1$s</string>
+    <string name="delivery_none">Срок не указан</string>
 
-    <!-- Экран заказа -->
+    <!-- Статусы заказа -->
+    <string name="status_new">Новый</string>
+    <string name="status_assembled">Собран</string>
+    <string name="status_awaiting">Ожидает доставку</string>
+    <string name="status_delivered">Доставлен</string>
+    <string name="status_cancelled">Отменён</string>
+
+    <!-- Форма заказа -->
     <string name="order_new_title">Новый заказ</string>
     <string name="order_edit_title">Заказ</string>
     <string name="order_back">Назад</string>
     <string name="order_field_date">Дата заказа</string>
+    <string name="order_field_delivery_date">Дата доставки</string>
+    <string name="order_delivery_empty">Не указана — выбрать</string>
     <string name="order_pick_date">Выбрать дату</string>
-    <string name="order_field_name">ФИО заказчика</string>
-    <string name="order_field_phone">Телефон</string>
-    <string name="order_field_product">Товар</string>
-    <string name="order_field_amount">Сумма, ₽</string>
-    <string name="order_field_note">Примечание</string>
+    <string name="order_clear_date">Убрать дату</string>
+    <string name="order_field_name">Кто заказал</string>
+    <string name="order_field_contact">Контакт: телефон или ссылка</string>
     <string name="order_pick_contact">Выбрать из контактов</string>
-    <string name="order_pick_product">Выбрать товар</string>
+    <string name="order_section_items">Что заказано</string>
+    <string name="order_line_name">Название</string>
+    <string name="order_line_quantity">Количество</string>
+    <string name="order_line_price">Цена за штуку, ₽</string>
+    <string name="order_line_remove">Убрать позицию</string>
+    <string name="order_add_catalog_item">Добавить товар</string>
+    <string name="order_add_custom_item">Свой товар</string>
+    <string name="order_total">Итого: %1$s ₽</string>
+    <string name="order_field_note">Примечание</string>
+    <string name="order_picker_title">Товары из справочника</string>
+    <string name="order_picker_search">Поиск по товарам</string>
+    <string name="order_picker_empty">В справочнике пока нет товаров. Добавьте их в разделе «Товары» или впишите свой товар прямо в заказ.</string>
+    <string name="order_picker_nothing_found">Ничего не найдено</string>
     <string name="order_save">Сохранить</string>
     <string name="order_discard_title">Выйти без сохранения?</string>
     <string name="order_discard_message">Введённые данные будут потеряны.</string>
@@ -44,9 +72,17 @@
     <string name="order_dialog_ok">ОК</string>
     <string name="order_dialog_cancel">Отмена</string>
 
+    <!-- Блок статуса в заказе -->
+    <string name="order_status_title">Статус</string>
+    <string name="order_assembled_hint">В дату доставки заказ перейдёт в «Ожидает доставку» сам</string>
+    <string name="order_assembled_no_date">Укажите дату доставки: в эту дату заказ перейдёт в «Ожидает доставку»</string>
+    <string name="order_action_assemble">Собран</string>
+    <string name="order_action_deliver">Доставлен</string>
+    <string name="order_action_cancel">Отменён</string>
+    <string name="order_action_return_new">Вернуть в новые</string>
+    <string name="order_action_restore">Вернуть в работу</string>
+
     <!-- Справочник товаров -->
-    <string name="products_title">Товары</string>
-    <string name="products_pick_title">Выберите товар</string>
     <string name="products_search_hint">Поиск по товарам</string>
     <string name="products_add">Добавить товар</string>
     <string name="products_empty_title">Товаров пока нет</string>
@@ -57,30 +93,43 @@
     <string name="product_field_name">Название</string>
     <string name="product_field_price">Цена, ₽</string>
 
-    <!-- Ошибки валидации -->
-    <string name="error_name_empty">Укажите ФИО заказчика</string>
-    <string name="error_name_too_long">ФИО не длиннее %1$d символов</string>
-    <string name="error_phone_empty">Укажите телефон</string>
-    <string name="error_phone_too_few_digits">В номере должно быть не меньше %1$d цифр</string>
-    <string name="error_phone_bad_chars">Допустимы только цифры и символы + - ( )</string>
-    <string name="error_phone_too_long">Телефон не длиннее %1$d символов</string>
-    <string name="error_product_empty">Опишите заказываемый товар</string>
-    <string name="error_product_too_long">Описание не длиннее %1$d символов</string>
-    <string name="error_amount_invalid">Сумма должна быть числом, например 1500 или 1500,50</string>
-    <string name="error_amount_negative">Сумма не может быть отрицательной</string>
-    <string name="error_amount_too_big">Сумма слишком большая</string>
-    <string name="error_note_too_long">Примечание не длиннее %1$d символов</string>
-    <string name="error_date_too_early">Дата не раньше 01.01.2000</string>
-    <string name="error_date_too_late">Дата слишком далеко в будущем</string>
+    <!-- Период: статистика и экспорт -->
+    <string name="statistics_period">Период</string>
+    <string name="period_month">Месяц</string>
+    <string name="period_quarter">Квартал</string>
+    <string name="period_year">Год</string>
+    <string name="period_range">Произвольный</string>
+    <string name="period_all">Всё время</string>
+    <string name="period_all_hint">Без ограничения по датам</string>
+    <string name="period_prev">Предыдущий период</string>
+    <string name="period_next">Следующий период</string>
+    <string name="period_quarter_title">%1$d-й квартал %2$d</string>
+    <string name="period_year_title">%1$d год</string>
+    <string name="period_range_title">С %1$s по %2$s</string>
+    <string name="period_from">С</string>
+    <string name="period_to">По</string>
 
-    <!-- Ошибки в форме товара -->
-    <string name="error_product_name_empty">Укажите название товара</string>
-    <string name="error_product_name_too_long">Название не длиннее %1$d символов</string>
-    <string name="error_price_invalid">Цена должна быть числом, например 1500 или 1500,50</string>
-    <string name="error_price_negative">Цена не может быть отрицательной</string>
-    <string name="error_price_too_big">Цена слишком большая</string>
+    <!-- Статистика -->
+    <string name="stat_orders">Заказов</string>
+    <string name="stat_sum">Сумма</string>
+    <string name="stat_average">Средний чек</string>
+    <string name="stat_cancelled">Отменено</string>
+    <string name="stat_metric_sum">Сумма</string>
+    <string name="stat_metric_count">Количество</string>
+    <string name="stat_basis_order">По дате заказа</string>
+    <string name="stat_basis_delivery">По дате доставки</string>
+    <string name="stat_no_data">Данных за этот период нет</string>
+    <string name="stat_by_product">По товарам</string>
+    <string name="stat_by_customer">По заказчикам</string>
+    <string name="stat_quantity_value">%1$s шт.</string>
+    <string name="stat_delivery_plan">К доставке</string>
+    <string name="stat_delivery_undated">Без даты доставки</string>
+    <string name="stat_expand">Показать состав</string>
 
     <!-- Экспорт -->
+    <string name="export_period_hint">Заказы за период по дате заказа, включая отменённые</string>
+    <string name="export_summary">Будет выгружено: %1$s на сумму %2$s ₽</string>
+    <string name="export_summary_empty">За этот период заказов нет</string>
     <string name="export_save">Сохранить в Excel</string>
     <string name="export_share">Поделиться</string>
     <string name="export_share_title">Отправить файл заказов</string>
@@ -92,11 +141,62 @@
     <!-- Заголовки колонок в файле Excel -->
     <string name="export_sheet_name">Заказы</string>
     <string name="export_column_number">№</string>
-    <string name="export_column_date">Дата</string>
-    <string name="export_column_name">ФИО</string>
-    <string name="export_column_phone">Телефон</string>
-    <string name="export_column_product">Товар</string>
-    <string name="export_column_amount">Сумма</string>
+    <string name="export_column_order_date">Дата заказа</string>
+    <string name="export_column_delivery_date">Дата доставки</string>
+    <string name="export_column_name">Заказчик</string>
+    <string name="export_column_contact">Контакт</string>
+    <string name="export_column_items">Состав</string>
+    <string name="export_column_total">Сумма</string>
+    <string name="export_column_status">Статус</string>
     <string name="export_column_note">Примечание</string>
     <string name="export_column_created">Создано</string>
+
+    <!-- Ошибки в форме заказа -->
+    <string name="error_date_too_early">Дата не раньше 01.01.2000</string>
+    <string name="error_date_too_late">Дата слишком далеко в будущем</string>
+    <string name="error_name_empty">Укажите, кто заказал</string>
+    <string name="error_name_too_long">Имя не длиннее %1$d символов</string>
+    <string name="error_contact_too_long">Контакт не длиннее %1$d символов</string>
+    <string name="error_items_empty">Добавьте хотя бы одну позицию</string>
+    <string name="error_item_name_empty">Укажите название</string>
+    <string name="error_item_name_too_long">Название не длиннее %1$d символов</string>
+    <string name="error_quantity_empty">Укажите количество</string>
+    <string name="error_quantity_invalid">Количество должно быть числом, например 2 или 1,5</string>
+    <string name="error_quantity_not_positive">Количество должно быть больше нуля</string>
+    <string name="error_quantity_too_big">Количество слишком большое</string>
+    <string name="error_price_empty">Укажите цену</string>
+    <string name="error_price_invalid">Цена должна быть числом, например 1500 или 1500,50</string>
+    <string name="error_price_negative">Цена не может быть отрицательной</string>
+    <string name="error_price_too_big">Цена слишком большая</string>
+    <string name="error_note_too_long">Примечание не длиннее %1$d символов</string>
+
+    <!-- Ошибки в форме товара -->
+    <string name="error_product_name_empty">Укажите название товара</string>
+    <string name="error_product_name_too_long">Название не длиннее %1$d символов</string>
+
+    <!-- Числа с правильными окончаниями -->
+    <plurals name="orders_count">
+        <item quantity="one">%d заказ</item>
+        <item quantity="few">%d заказа</item>
+        <item quantity="many">%d заказов</item>
+        <item quantity="other">%d заказа</item>
+    </plurals>
+    <plurals name="items_count">
+        <item quantity="one">%d позиция</item>
+        <item quantity="few">%d позиции</item>
+        <item quantity="many">%d позиций</item>
+        <item quantity="other">%d позиции</item>
+    </plurals>
+    <plurals name="assembled_count">
+        <item quantity="one">собран %d</item>
+        <item quantity="few">собрано %d</item>
+        <item quantity="many">собрано %d</item>
+        <item quantity="other">собрано %d</item>
+    </plurals>
+    <plurals name="undated_note">
+        <item quantity="one">%d заказ без даты доставки не учтён в графике</item>
+        <item quantity="few">%d заказа без даты доставки не учтены в графике</item>
+        <item quantity="many">%d заказов без даты доставки не учтены в графике</item>
+        <item quantity="other">%d заказа без даты доставки не учтены в графике</item>
+    </plurals>
 </resources>

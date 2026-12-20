@@ -29,6 +29,14 @@ class ProductFilterTest {
     }
 
     @Test
+    fun `ё и е при поиске не различаются`() {
+        // На русской клавиатуре «ё» обычно набирают как «е».
+        val beads = Product(id = 4, name = "Чётки", price = 300.0)
+        assertTrue(ProductFilter.matches(beads, "четки"))
+        assertTrue(ProductFilter.matches(beads, "ЧЁТКИ"))
+    }
+
+    @Test
     fun `латиница ищется без учёта регистра`() {
         assertTrue(ProductFilter.matches(desk, "DESK"))
         assertTrue(ProductFilter.matches(desk, "desk"))

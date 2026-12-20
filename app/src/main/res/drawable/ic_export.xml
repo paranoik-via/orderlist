@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Раздел «Экспорт»: файл со стрелкой вверх из лотка. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FF000000"
+        android:pathData="M12,3L16.5,7.5L15.08,8.92L13,6.83V15H11V6.83L8.92,8.92L7.5,7.5ZM5,14V19H19V14H21V21H3V14Z" />
+</vector>

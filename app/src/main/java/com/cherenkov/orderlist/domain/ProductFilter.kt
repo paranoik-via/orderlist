@@ -10,9 +10,9 @@ package com.cherenkov.orderlist.domain
 object ProductFilter {
 
     fun matches(product: Product, query: String): Boolean {
-        val needle = query.trim()
+        val needle = query.trim().searchKey()
         if (needle.isEmpty()) return true
-        return product.name.contains(needle, ignoreCase = true)
+        return product.name.searchKey().contains(needle)
     }
 
     fun filter(products: List<Product>, query: String): List<Product> {

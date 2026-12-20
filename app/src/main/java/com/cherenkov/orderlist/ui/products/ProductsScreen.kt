@@ -1,6 +1,5 @@
 package com.cherenkov.orderlist.ui.products
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,7 +12,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
@@ -57,8 +55,8 @@ import com.cherenkov.orderlist.domain.ProductValidationError
 import com.cherenkov.orderlist.domain.ProductValidationResult
 import com.cherenkov.orderlist.domain.ProductValidator
 import com.cherenkov.orderlist.domain.ValidationError
+import com.cherenkov.orderlist.ui.AppMenuButton
 import com.cherenkov.orderlist.ui.EmptyState
-import com.cherenkov.orderlist.ui.OrdersViewModel
 import com.cherenkov.orderlist.ui.SearchField
 import com.cherenkov.orderlist.ui.TestTags
 import com.cherenkov.orderlist.ui.formatAmount
@@ -77,22 +75,17 @@ private data class ProductFormState(
 ) : java.io.Serializable
 
 /**
- * Справочник товаров.
- *
- * В режиме справочника ([pickMode] = false) товары добавляют, правят и удаляют.
- * В режиме выбора экран открыт поверх формы заказа: нажатие на товар возвращает его в заказ
- * через [onPick], кнопка и жест «назад» закрывают экран через [onClose].
+ * Справочник товаров: товары, которые всегда доступны к заказу. Их добавляют, правят
+ * и удаляют; в заказ товар выбирается на экране заказа.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProductsScreen(
-    viewModel: OrdersViewModel,
-    pickMode: Boolean,
-    onPick: (Product) -> Unit = {},
-    onClose: () -> Unit = {},
-    bottomBar: @Composable () -> Unit = {},
+    viewModel: ProductsViewModel,
+    onOpenMenu: () -> Unit,
+    bottomBar: @Composable () -> Unit,
 ) {
-    val state by viewModel.productsUiState.collectAsStateWithLifecycle()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -100,7 +93,7 @@ fun ProductsScreen(
     // возвращении с непустым запросом поле поиска должно быть открыто, а не спрятано,
     // иначе список останется отфильтрованным без видимой причины.
     var searchVisible by rememberSaveable {
-        mutableStateOf(viewModel.productsUiState.value.query.isNotEmpty())
+        mutableStateOf(viewModel.uiState.value.query.isNotEmpty())
     }
     var form by rememberSaveable { mutableStateOf(ProductFormState()) }
     var errors by remember { mutableStateOf(ProductValidationResult()) }
@@ -111,7 +104,7 @@ fun ProductsScreen(
 
     fun closeSearch() {
         searchVisible = false
-        viewModel.setProductQuery("")
+        viewModel.setQuery("")
     }
 
     fun openEditor(product: Product? = null) {
@@ -133,41 +126,24 @@ fun ProductsScreen(
                 is AmountParseResult.Value -> OrderValidator.roundAmount(parsed.amount)
                 else -> null
             }
-            viewModel.saveProduct(Product(id = form.id, name = form.name.trim(), price = price))
+            viewModel.save(Product(id = form.id, name = form.name.trim(), price = price))
             form = ProductFormState()
         }
     }
 
-    // В режиме выбора системный «назад» закрывает экран. Этот обработчик добавлен позже
-    // обработчика формы заказа, поэтому срабатывает именно он.
-    BackHandler(enabled = pickMode, onBack = onClose)
-
     Scaffold(
         topBar = {
             TopAppBar(
+                navigationIcon = { AppMenuButton(onOpenMenu) },
                 title = {
                     if (searchVisible) {
                         SearchField(
                             query = state.query,
-                            onValueChange = viewModel::setProductQuery,
+                            onValueChange = viewModel::setQuery,
                             placeholder = searchHint,
                         )
                     } else {
-                        Text(
-                            stringResource(
-                                if (pickMode) R.string.products_pick_title else R.string.products_title,
-                            ),
-                        )
-                    }
-                },
-                navigationIcon = {
-                    if (pickMode) {
-                        IconButton(onClick = onClose) {
-                            Icon(
-                                Icons.AutoMirrored.Filled.ArrowBack,
-                                stringResource(R.string.order_back),
-                            )
-                        }
+                        Text(stringResource(R.string.section_products))
                     }
                 },
                 actions = {
@@ -223,22 +199,17 @@ fun ProductsScreen(
                 items(state.products, key = { it.id }) { product ->
                     ProductCard(
                         product = product,
-                        onClick = { if (pickMode) onPick(product) else openEditor(product) },
-                        // В режиме выбора товары не удаляют: здесь их только выбирают.
-                        onDelete = if (pickMode) {
-                            null
-                        } else {
-                            {
-                                viewModel.deleteProduct(product)
-                                scope.launch {
-                                    val result = snackbarHostState.showSnackbar(
-                                        message = deletedMessage,
-                                        actionLabel = undoLabel,
-                                        duration = SnackbarDuration.Short,
-                                    )
-                                    if (result == SnackbarResult.ActionPerformed) {
-                                        viewModel.restoreProduct(product)
-                                    }
+                        onClick = { openEditor(product) },
+                        onDelete = {
+                            viewModel.delete(product)
+                            scope.launch {
+                                val result = snackbarHostState.showSnackbar(
+                                    message = deletedMessage,
+                                    actionLabel = undoLabel,
+                                    duration = SnackbarDuration.Short,
+                                )
+                                if (result == SnackbarResult.ActionPerformed) {
+                                    viewModel.restore(product)
                                 }
                             }
                         },

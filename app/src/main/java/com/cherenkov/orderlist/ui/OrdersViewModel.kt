@@ -5,50 +5,55 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.cherenkov.orderlist.data.OrderDatabase
 import com.cherenkov.orderlist.data.OrderRepository
-import com.cherenkov.orderlist.data.ProductRepository
+import com.cherenkov.orderlist.domain.Customer
+import com.cherenkov.orderlist.domain.DateUtils
 import com.cherenkov.orderlist.domain.Order
 import com.cherenkov.orderlist.domain.OrderFilter
-import com.cherenkov.orderlist.domain.Product
-import com.cherenkov.orderlist.domain.ProductFilter
-import com.cherenkov.orderlist.excel.ExportLabels
-import com.cherenkov.orderlist.excel.OrdersXlsxExporter
-import kotlinx.coroutines.Dispatchers
+import com.cherenkov.orderlist.domain.OrderGroup
+import com.cherenkov.orderlist.domain.OrderSort
+import com.cherenkov.orderlist.domain.OrderStatus
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 data class OrdersUiState(
+    /** Заказы выбранной группы с учётом поиска, в порядке для этой группы. */
     val orders: List<Order> = emptyList(),
     val query: String = "",
+    val group: OrderGroup = OrderGroup.ACTIVE,
+    /** Сколько заказов в каждой группе — для подписей у переключателя. */
+    val counts: Map<OrderGroup, Int> = emptyMap(),
+    /** Сегодняшняя дата (полночь UTC): по ней подсвечиваются наступившие сроки доставки. */
+    val todayUtc: Long = 0L,
     val isLoading: Boolean = true,
 )
 
-data class ProductsUiState(
-    val products: List<Product> = emptyList(),
-    val query: String = "",
-    val isLoading: Boolean = true,
-)
-
+/** Список заказов и форма заказа. */
+@OptIn(ExperimentalCoroutinesApi::class)
 class OrdersViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repository = OrderRepository(OrderDatabase.get(application).orderDao())
-    private val productRepository = ProductRepository(OrderDatabase.get(application).productDao())
 
     private val query = MutableStateFlow("")
-    private val productQuery = MutableStateFlow("")
+    private val group = MutableStateFlow(OrderGroup.ACTIVE)
+    private val today = MutableStateFlow(DateUtils.todayUtcMillis())
 
-    /** Последний удалённый заказ — для отмены удаления (FR-1.7). */
-    private var lastDeleted: Order? = null
+    private val orders = today.flatMapLatest { repository.observeOrders(it) }
 
     val uiState: StateFlow<OrdersUiState> =
-        combine(repository.observeOrders(), query) { orders, currentQuery ->
+        combine(orders, query, group, today) { all, currentQuery, currentGroup, todayUtc ->
+            val inGroup = all.filter { currentGroup.matches(it.status) }
             OrdersUiState(
-                orders = OrderFilter.filter(orders, currentQuery),
+                orders = OrderSort.sort(OrderFilter.filter(inGroup, currentQuery), currentGroup),
                 query = currentQuery,
+                group = currentGroup,
+                counts = OrderGroup.entries.associateWith { counted -> all.count { counted.matches(it.status) } },
+                todayUtc = todayUtc,
                 isLoading = false,
             )
         }.stateIn(
@@ -57,64 +62,40 @@ class OrdersViewModel(application: Application) : AndroidViewModel(application) 
             initialValue = OrdersUiState(),
         )
 
+    /** Заказчики из прошлых заказов — для подсказок при вводе имени. */
+    val customers: StateFlow<List<Customer>> = repository.observeCustomers().stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5_000),
+        initialValue = emptyList(),
+    )
+
     fun setQuery(value: String) {
         query.value = value
     }
 
-    suspend fun loadOrder(id: Long): Order? = repository.byId(id)
+    fun setGroup(value: OrderGroup) {
+        group.value = value
+    }
+
+    /** Пересчитать статус «Ожидает доставку» по сегодняшней дате. */
+    fun refreshToday() {
+        today.value = DateUtils.todayUtcMillis()
+    }
+
+    suspend fun loadOrder(id: Long): Order? = repository.byId(id, today.value)
 
     suspend fun save(order: Order): Long = repository.save(order)
 
     fun delete(order: Order) {
-        lastDeleted = order
         viewModelScope.launch { repository.delete(order.id) }
     }
 
-    fun undoDelete() {
-        val order = lastDeleted ?: return
-        lastDeleted = null
+    /** Возвращает свой заказ: у каждого сообщения «Отменить» свой, поэтому два удаления подряд не путают заказы. */
+    fun restore(order: Order) {
         viewModelScope.launch { repository.restore(order) }
     }
 
-    /**
-     * Готовит содержимое файла `.xlsx` из того, что сейчас видно в списке (FR-5.8).
-     * Генерация идёт вне главного потока (FR-5.12).
-     */
-    suspend fun buildExportBytes(labels: ExportLabels): ByteArray = withContext(Dispatchers.IO) {
-        OrdersXlsxExporter.toBytes(uiState.value.orders, labels)
-    }
-
-    // ---- Справочник товаров ----
-
-    /** Товары с учётом строки поиска, в алфавитном порядке. */
-    val productsUiState: StateFlow<ProductsUiState> =
-        combine(productRepository.observeProducts(), productQuery) { products, currentQuery ->
-            ProductsUiState(
-                products = ProductFilter.filter(products, currentQuery),
-                query = currentQuery,
-                isLoading = false,
-            )
-        }.stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(5_000),
-            initialValue = ProductsUiState(),
-        )
-
-    fun setProductQuery(value: String) {
-        productQuery.value = value
-    }
-
-    suspend fun saveProduct(product: Product): Long = productRepository.save(product)
-
-    fun deleteProduct(product: Product) {
-        viewModelScope.launch { productRepository.delete(product.id) }
-    }
-
-    /**
-     * Отмена удаления привязана к конкретному товару: если удалить два товара подряд,
-     * каждое сообщение «Отменить» возвращает свой, а не последний удалённый.
-     */
-    fun restoreProduct(product: Product) {
-        viewModelScope.launch { productRepository.restore(product) }
-    }
+    /** Возвращает `false`, если переход из текущего статуса запрещён. */
+    suspend fun setStatus(orderId: Long, status: OrderStatus): Boolean =
+        repository.setStatus(orderId, status, today.value)
 }

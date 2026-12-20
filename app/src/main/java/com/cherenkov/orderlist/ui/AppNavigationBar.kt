@@ -10,31 +10,57 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import com.cherenkov.orderlist.R
 
-/** Верхнеуровневые экраны приложения — вкладки панели внизу экрана. */
-enum class AppTab(
-    @param:StringRes val labelRes: Int,
-    val icon: ImageVector,
-    val testTag: String,
+/**
+ * Разделы приложения — пункты бургер-меню. Новый раздел добавляется сюда одной строкой:
+ * в меню он появится сам, останется добавить его экран в `OrderListApp`.
+ *
+ * @property tag метка пункта меню (и вкладки, если раздел вынесен вниз).
+ */
+enum class AppSection(
+    @param:StringRes val titleRes: Int,
+    val tag: String,
+    val icon: @Composable () -> Unit,
 ) {
-    ORDERS(R.string.tab_orders, Icons.AutoMirrored.Filled.List, TestTags.TAB_ORDERS),
-    PRODUCTS(R.string.tab_products, Icons.Default.ShoppingCart, TestTags.TAB_PRODUCTS),
+    ORDERS(R.string.section_orders, TestTags.SECTION_ORDERS, {
+        Icon(Icons.AutoMirrored.Filled.List, contentDescription = null)
+    }),
+    STATISTICS(R.string.section_statistics, TestTags.SECTION_STATISTICS, {
+        Icon(painterResource(R.drawable.ic_statistics), contentDescription = null)
+    }),
+    PRODUCTS(R.string.section_products, TestTags.SECTION_PRODUCTS, {
+        Icon(Icons.Default.ShoppingCart, contentDescription = null)
+    }),
+    EXPORT(R.string.section_export, TestTags.SECTION_EXPORT, {
+        Icon(painterResource(R.drawable.ic_export), contentDescription = null)
+    });
+
+    companion object {
+        /** Главные разделы — вынесены ещё и в панель внизу экрана. */
+        val bottomSections: List<AppSection> = listOf(ORDERS, STATISTICS)
+    }
 }
 
+/**
+ * Панель внизу экрана с главными разделами. Остальные разделы открываются из бургер-меню.
+ *
+ * @param selected выделенная вкладка или `null`, если открыт раздел, которого на панели нет.
+ */
 @Composable
-fun AppNavigationBar(selected: AppTab, onSelect: (AppTab) -> Unit) {
+fun AppNavigationBar(selected: AppSection?, onSelect: (AppSection) -> Unit) {
+    val tags = mapOf(AppSection.ORDERS to TestTags.TAB_ORDERS, AppSection.STATISTICS to TestTags.TAB_STATISTICS)
     NavigationBar {
-        AppTab.entries.forEach { tab ->
+        AppSection.bottomSections.forEach { section ->
             NavigationBarItem(
-                selected = tab == selected,
-                onClick = { onSelect(tab) },
-                icon = { Icon(tab.icon, contentDescription = null) },
-                label = { Text(stringResource(tab.labelRes)) },
-                modifier = Modifier.testTag(tab.testTag),
+                selected = section == selected,
+                onClick = { onSelect(section) },
+                icon = section.icon,
+                label = { Text(stringResource(section.titleRes)) },
+                modifier = Modifier.testTag(tags.getValue(section)),
             )
         }
     }

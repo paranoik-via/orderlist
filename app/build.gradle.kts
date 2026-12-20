@@ -19,8 +19,8 @@ android {
         applicationId = "com.cherenkov.orderlist"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "2.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -39,14 +39,9 @@ android {
     buildFeatures {
         compose = true
     }
-
-    // Схемы Room попадают в тестовый APK: из его assets их читает MigrationTest.
-    sourceSets {
-        getByName("androidTest").assets.directories.add("$projectDir/schemas")
-    }
 }
 
-// Каталог схем Room. Без него нельзя проверить миграции на устройстве.
+// Каталог схем Room: по нему проверяются миграции, когда меняется структура базы.
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
 }
