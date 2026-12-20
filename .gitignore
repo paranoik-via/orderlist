@@ -13,3 +13,6 @@
 .externalNativeBuild
 .cxx
 local.properties
+transform_persons.py
+upload_server.py
+_incoming/

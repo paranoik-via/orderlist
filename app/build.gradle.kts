@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "com.cherenkov.orderlist"
+    namespace = "ru.zakazy.app"
 
     // compileSdk 37: актуальные AndroidX (core-ktx 1.19.1, compose-ui 1.12.x, lifecycle 2.11.0)
     // требуют компиляции против API 37 и выше.
@@ -16,7 +16,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.cherenkov.orderlist"
+        applicationId = "ru.zakazy.app"
         minSdk = 26
         targetSdk = 36
         versionCode = 3
